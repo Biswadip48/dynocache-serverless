@@ -1,0 +1,15 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: dynocache
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080   # proxy NodePort
+        hostPort: 30080
+      - containerPort: 30090   # control-api metrics passthrough (optional)
+        hostPort: 30090
+      - containerPort: 30091   # APS controller /history endpoint
+        hostPort: 30091
+  - role: worker
+  - role: worker
+  - role: worker
