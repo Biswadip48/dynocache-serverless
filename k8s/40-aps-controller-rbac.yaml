@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: aps-sa, namespace: dynocache }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: aps-role, namespace: dynocache }
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments", "deployments/scale"]
+    verbs: ["get", "list", "watch", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: aps-binding, namespace: dynocache }
+subjects: [{ kind: ServiceAccount, name: aps-sa, namespace: dynocache }]
+roleRef: { kind: Role, name: aps-role, apiGroup: rbac.authorization.k8s.io }

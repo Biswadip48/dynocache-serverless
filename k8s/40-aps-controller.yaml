@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: aps-controller, namespace: dynocache }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: aps-controller } }
+  template:
+    metadata: { labels: { app: aps-controller } }
+    spec:
+      serviceAccountName: aps-sa
+      containers:
+        - name: aps
+          image: dynocache/aps:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: NAMESPACE, value: "dynocache" }
+            - { name: TARGET_DEPLOYMENT, value: "worker" }
+            - { name: PROXY_METRICS_URL, value: "http://dynocache-proxy.dynocache.svc.cluster.local:8080/internal/wss" }
+            - { name: NODE_CAPACITY_MB, value: "64" }
+            - { name: OVERHEAD_EC, value: "0.33" }     # (k+m)/k style overhead for erasure coding
+            - { name: N_BUFFER, value: "1" }
+            - { name: ALPHA, value: "0.3" }             # EMA smoothing factor
+            - { name: TICK_SECONDS, value: "5" }
+          ports: [{ containerPort: 9100 }]     # exposes /metrics for the controller's own decisions
